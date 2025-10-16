@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model BusinessPlan {
+  id                String    @id @default(cuid())
+  title             String
+  description       String?
+  industry          String?
+  targetAudience    String?
+  status            String    @default("draft")
+  lastGeneratedAt   DateTime?
+  regenerationCount Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  sections  PlanSection[]
+  briefings StoredBriefing[]
+
+  @@map("business_plans")
+}
+
+model PlanSection {
+  id                String    @id @default(cuid())
+  planId            String
+  key               String
+  title             String
+  summary           String?
+  content           String?
+  position          Int       @default(0)
+  isLocked          Boolean   @default(false)
+  lastGeneratedAt   DateTime?
+  regenerationCount Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  plan      BusinessPlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  briefings StoredBriefing[]
+
+  @@unique([planId, key])
+  @@index([planId, position])
+  @@map("plan_sections")
+}
+
+model StoredBriefing {
+  id                String    @id @default(cuid())
+  planId            String
+  sectionId         String?
+  label             String
+  prompt            String
+  response          String?
+  notes             String?
+  metadata          String?
+  lastRegeneratedAt DateTime?
+  regenerationCount Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  plan    BusinessPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  section PlanSection? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@index([sectionId])
+  @@map("stored_briefings")
+}

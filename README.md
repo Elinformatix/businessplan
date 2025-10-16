@@ -1,16 +1,53 @@
-# Next.js 15 Project with UI Foundations
+# Business Plan Manager
 
-This project is bootstrapped with Next.js 15 App Router, TypeScript, TailwindCSS, and shadcn/ui components.
+A modern business plan management application built with Next.js 15, featuring AI-ready infrastructure for generating and managing business plan sections.
+
+## Features
+
+✅ **Validated Briefing Intake Form**
+
+- React Hook Form with Zod validation
+- Type-safe inputs with error handling
+- Create business plans with title, description, industry, and target audience
+
+✅ **Plan List View**
+
+- Display all saved plans with metadata
+- Card-based responsive layout
+- Status badges and last updated timestamps
+- Empty state with call-to-action
+
+✅ **Plan Detail Page**
+
+- Tabbed interface for navigating sections
+- Editable section titles, summaries, and content
+- Lock/unlock sections to prevent accidental edits
+- Track regeneration count and last generated timestamp
+
+✅ **Section Management**
+
+- Save individual sections with optimistic updates
+- Regenerate sections (AI placeholder ready)
+- Loading indicators for all async operations
+- Toast notifications for success/error feedback
+
+✅ **Responsive Design**
+
+- Mobile-first approach with Tailwind CSS
+- Breakpoint-aware layouts (sm, md, lg, xl)
+- Clean, modern UI with shadcn/ui components
 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router)
 - **Language**: TypeScript
-- **Styling**: TailwindCSS v4 (CSS-first configuration)
-- **UI Components**: shadcn/ui (component library)
-- **Icons**: lucide-react
-- **Form Handling**: react-hook-form + zod
-- **Notifications**: sonner (toast)
+- **Styling**: Tailwind CSS v4
+- **UI Components**: shadcn/ui
+- **Icons**: Lucide React
+- **Form Handling**: React Hook Form + Zod
+- **Database**: Prisma ORM + SQLite
+- **API Layer**: tRPC v11 with React Query
+- **Notifications**: Sonner (toast)
 - **Theming**: next-themes (dark mode support)
 - **Code Quality**: ESLint + Prettier
 
@@ -27,6 +64,16 @@ This project is bootstrapped with Next.js 15 App Router, TypeScript, TailwindCSS
 npm install
 ```
 
+### Database Setup
+
+```bash
+# Push the Prisma schema to the database
+npm run db:push
+
+# (Optional) Open Prisma Studio to view/edit data
+npm run db:studio
+```
+
 ### Development
 
 Run the development server:
@@ -35,7 +82,7 @@ Run the development server:
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
 
 ### Build
 
@@ -57,235 +104,175 @@ npm start
 - `npm run lint` - Run ESLint
 - `npm run format` - Format code with Prettier
 - `npm run format:check` - Check code formatting
+- `npm run db:push` - Push Prisma schema to database
+- `npm run db:migrate` - Create and run database migrations
+- `npm run db:generate` - Generate Prisma Client
+- `npm run db:studio` - Open Prisma Studio
 
 ## Project Structure
 
 ```
 .
-├── app/                  # Next.js App Router pages and layouts
-│   ├── layout.tsx       # Root layout with fonts, theme provider, Toaster
-│   ├── page.tsx         # Home page with onboarding form
-│   ├── demo/
-│   │   └── page.tsx     # Component gallery
-│   └── globals.css      # Global styles and Tailwind imports
+├── app/                          # Next.js App Router pages
+│   ├── layout.tsx               # Root layout with providers
+│   ├── page.tsx                 # Landing page
+│   ├── plans/
+│   │   ├── page.tsx            # Plans list page
+│   │   ├── new/page.tsx        # Create new plan page
+│   │   └── [id]/page.tsx       # Plan detail page
+│   └── api/
+│       └── trpc/[trpc]/route.ts # tRPC API endpoint
 ├── components/
-│   ├── theme-provider.tsx
-│   └── ui/              # shadcn/ui components
-│       ├── button.tsx
-│       ├── input.tsx
-│       ├── textarea.tsx
-│       ├── card.tsx
-│       ├── dialog.tsx
-│       ├── tabs.tsx
-│       ├── select.tsx
-│       ├── sonner.tsx   # Toast notifications
-│       ├── form.tsx     # Form primitives
-│       └── label.tsx
+│   ├── plans/
+│   │   ├── briefing-form.tsx   # Plan creation form
+│   │   ├── plan-list.tsx       # Plans list component
+│   │   └── plan-detail.tsx     # Plan detail view
+│   ├── providers/
+│   │   └── trpc-provider.tsx   # tRPC + React Query provider
+│   └── ui/                      # shadcn/ui components
 ├── lib/
-│   └── utils.ts         # Utility functions (cn - className merger)
-├── public/              # Static assets
-├── .prettierrc          # Prettier configuration
-├── .prettierignore      # Prettier ignore patterns
-├── eslint.config.mjs    # ESLint configuration
-├── components.json      # shadcn/ui configuration
-├── next.config.ts       # Next.js configuration
-├── postcss.config.mjs   # PostCSS configuration
-├── tsconfig.json        # TypeScript configuration
-└── package.json         # Project dependencies and scripts
+│   ├── schemas/
+│   │   └── plans.ts            # Zod schemas for validation
+│   ├── trpc/
+│   │   ├── init.ts             # tRPC initialization
+│   │   └── client.ts           # tRPC client setup
+│   ├── prisma.ts               # Prisma client instance
+│   └── utils.ts                # Utility functions
+├── server/
+│   └── routers/
+│       ├── _app.ts             # Root tRPC router
+│       └── plans.ts            # Plans router with CRUD operations
+├── prisma/
+│   └── schema.prisma           # Database schema
+└── package.json
 ```
 
-Key directories and files:
+## Database Schema
 
-- `app/layout.tsx` – Root layout with fonts, theme provider, and Toaster
-- `app/page.tsx` – Landing page showcasing form and dialog primitives
-- `app/demo/page.tsx` – Component gallery demonstrating the UI kit
-- `components/theme-provider.tsx` – next-themes provider wrapper
-- `components/ui/*` – shadcn/ui components sourced locally
-- `lib/utils.ts` – `cn()` helper for className composition
+### BusinessPlan
 
-## UI Components
+- Core business plan entity
+- Fields: title, description, industry, targetAudience, status
+- Relations: sections[], briefings[]
 
-This project includes the following shadcn/ui components:
+### PlanSection
 
-- **Button** - Versatile button component with variants
-- **Input** - Form input field
-- **Textarea** - Multi-line text input
-- **Card** - Content container with header, content, and footer
-- **Dialog** - Modal dialog
-- **Tabs** - Tab navigation component
-- **Select** - Dropdown select component
-- **Toast/Sonner** - Toast notifications
-- **Form** - Form primitives with react-hook-form integration
-- **Label** - Form label component
+- Individual sections within a business plan
+- Fields: key, title, summary, content, position, isLocked
+- Includes regeneration tracking
+- Predefined section types: executive_summary, market_analysis, etc.
 
-### Adding More Components
+### StoredBriefing
 
-To add additional shadcn/ui components:
+- Prompts and responses for AI generation
+- Links to plans and sections
+- Metadata for tracking AI model info
 
-```bash
-npx shadcn@latest add [component-name]
+## API Routes (tRPC)
+
+### Plans Router
+
+- `plans.create` - Create a new business plan with default sections
+- `plans.getAll` - Get all plans with sections
+- `plans.getById` - Get a single plan with full details
+- `plans.update` - Update plan metadata
+- `plans.delete` - Delete a plan
+- `plans.updateSection` - Update a section's content
+- `plans.regenerateSection` - Regenerate section content (AI placeholder)
+
+## Features in Detail
+
+### Briefing Intake Form
+
+The briefing form (`/plans/new`) collects initial information:
+
+- **Title** (required): Descriptive name for the plan
+- **Description**: Optional detailed description
+- **Industry**: Business industry/sector
+- **Target Audience**: Primary customer/user segment
+
+Form validation ensures data quality before submission.
+
+### Plan List
+
+The plans list (`/plans`) displays all created plans in a responsive card grid:
+
+- Shows title, description, industry
+- Displays status badges (draft, completed, archived)
+- Shows last updated timestamp
+- Links to detail view
+- Empty state with "Create Plan" CTA
+
+### Plan Detail View
+
+The detail page (`/plans/[id]`) provides comprehensive section management:
+
+- Tabbed navigation between sections
+- Editable title, summary, and content per section
+- Lock/unlock toggle to prevent accidental edits
+- Save button with loading state
+- Regenerate button for AI-powered content updates
+- Delete plan with confirmation dialog
+- Track regeneration history
+
+### Optimistic Updates
+
+The application uses React Query's optimistic update patterns:
+
+- Immediate UI feedback on mutations
+- Loading spinners for async operations
+- Toast notifications for success/error states
+- Automatic cache invalidation and refetching
+
+### Responsive Design
+
+Mobile-first responsive design with Tailwind breakpoints:
+
+- Single column on mobile (< 640px)
+- Two columns on tablet (md: 768px+)
+- Three columns on desktop (lg: 1024px+)
+- Fluid typography and spacing
+- Touch-friendly interactive elements
+
+## AI Integration (Ready)
+
+The application is structured to integrate AI services:
+
+- `regenerateSection` mutation is a placeholder for AI calls
+- Metadata tracking for AI model info
+- Section-level regeneration with prompts
+- Lock mechanism to preserve human-edited content
+
+To integrate AI:
+
+1. Add your AI service/API client
+2. Update `server/routers/plans.ts` regenerateSection mutation
+3. Pass prompts and context to your AI service
+4. Store AI metadata in the briefing records
+
+## Environment Variables
+
+Create a `.env` file:
+
+```env
+DATABASE_URL="file:./dev.db"
 ```
 
-Example:
+Additional variables for future AI integration:
 
-```bash
-npx shadcn@latest add dropdown-menu
+```env
+OPENAI_API_KEY=your_key_here
+ANTHROPIC_API_KEY=your_key_here
 ```
 
-## Utility Functions
+## Contributing
 
-### cn() - className Merger
-
-The `cn()` utility function in `lib/utils.ts` combines `clsx` and `tailwind-merge` to efficiently merge Tailwind CSS classes:
-
-```typescript
-import { cn } from "@/lib/utils";
-
-// Usage
-<div className={cn("base-class", conditionalClass && "conditional-class")} />
-```
-
-## Icons
-
-This project uses **lucide-react** for icons:
-
-```typescript
-import { ChevronRight, User, Settings } from "lucide-react";
-
-export default function Example() {
-  return (
-    <div>
-      <ChevronRight className="h-4 w-4" />
-      <User className="h-6 w-6 text-primary" />
-      <Settings className="h-5 w-5" />
-    </div>
-  );
-}
-```
-
-## Styling
-
-### TailwindCSS v4
-
-This project uses TailwindCSS v4 with CSS-first configuration. The theme is defined in `app/globals.css` using CSS variables and the `@theme` directive.
-
-### CSS Variables
-
-Theme colors and spacing are defined as CSS variables in `app/globals.css`:
-
-```css
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  /* ... */
-}
-```
-
-Dark mode is handled via the `.dark` class.
-
-## Form Handling
-
-Forms are built with react-hook-form and validated using zod:
-
-```typescript
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-
-const formSchema = z.object({
-  username: z.string().min(2, "Username must be at least 2 characters"),
-});
-
-export default function ExampleForm() {
-  const form = useForm({
-    resolver: zodResolver(formSchema),
-    defaultValues: { username: "" },
-  });
-
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
-    console.log(data);
-  };
-
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <FormField
-          control={form.control}
-          name="username"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Username</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit">Submit</Button>
-      </form>
-    </Form>
-  );
-}
-```
-
-## Notifications
-
-Toast notifications using sonner:
-
-```typescript
-import { toast } from "sonner";
-
-// Success
-toast.success("Operation successful!");
-
-// Error
-toast.error("Something went wrong!");
-
-// Info
-toast.info("Information message");
-
-// Custom
-toast("Custom message", {
-  description: "This is a description",
-  action: {
-    label: "Undo",
-    onClick: () => console.log("Undo"),
-  },
-});
-```
-
-## ESLint and Prettier
-
-The project is configured with ESLint and Prettier for code quality and formatting:
-
-- ESLint extends `next/core-web-vitals`, `next/typescript`, and integrates with Prettier
-- Prettier is configured to work with Tailwind CSS class ordering
-
-Run linting:
-
-```bash
-npm run lint
-```
-
-Format code:
-
-```bash
-npm run format
-```
-
-## Learn More
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [TailwindCSS Documentation](https://tailwindcss.com/docs)
-- [shadcn/ui Documentation](https://ui.shadcn.com)
-- [Lucide Icons](https://lucide.dev)
-- [React Hook Form](https://react-hook-form.com)
-- [Zod](https://zod.dev)
+1. Follow the existing code style (enforced by Prettier)
+2. Ensure TypeScript types are properly defined
+3. Test responsive behavior across breakpoints
+4. Add form validation with Zod schemas
+5. Use tRPC for API endpoints
+6. Include loading and error states
 
 ## License
 
