@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model BusinessPlan {
+  id        String        @id @default(cuid())
+  title     String
+  briefing  String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  sections  PlanSection[]
+
+  @@map("business_plans")
+}
+
+model PlanSection {
+  id        String       @id @default(cuid())
+  key       String
+  heading   String
+  content   String
+  order     Int
+  metadata  Json?
+  planId    String
+  plan      BusinessPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([planId, key])
+  @@index([planId])
+  @@map("plan_sections")
+}
